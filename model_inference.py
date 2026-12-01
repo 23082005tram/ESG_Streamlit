@@ -17,7 +17,7 @@ from transformers import (
 
 MODEL_REPO_ID = os.getenv(
     "HF_MODEL_REPO_ID",
-    "your_username/esg-phobert-models"
+    "Tramtram2308/esg-phobert-models"
 )
 
 HF_TOKEN = os.getenv("HF_TOKEN") or None
