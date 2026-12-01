@@ -12,3 +12,4 @@ plotly
 pymupdf
 openpyxl
 Pillow
+pytesseract
