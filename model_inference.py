@@ -3,6 +3,8 @@
 import torch
 import pandas as pd
 import numpy as np
+import os
+from huggingface_hub import snapshot_download
 
 from transformers import (
     AutoTokenizer,
@@ -13,30 +15,55 @@ from transformers import (
 # 1. MODEL CONFIGURATION
 # ==========================================
 
-MODEL1_PATH = (
-    "/content/drive/MyDrive/E/S/G_PhoBERT_Model1/"
-    "PhoBERT_Baseline"
+MODEL_REPO_ID = os.getenv(
+    "HF_MODEL_REPO_ID",
+    "your_username/esg-phobert-models"
 )
 
-MODEL2_PATH = (
-    "/content/drive/MyDrive/ESG_PhoBERT_Models/"
-    "PhoBERT_Baseline"
-)
+HF_TOKEN = os.getenv("HF_TOKEN") or None
 
-DEVICE = torch.device(
-    "cuda" if torch.cuda.is_available() else "cpu"
-)
+DEVICE = torch.device("cpu")
 
 MAX_LENGTH = 256
-BATCH_SIZE = 16
+BATCH_SIZE = 4
 
-# Mapping theo label2id của Model 1 khi huấn luyện
 MODEL1_ID2LABEL = {
     0: "E",
     1: "S",
     2: "G",
     3: "OTHER"
 }
+
+
+def get_model_paths():
+
+    repo_dir = snapshot_download(
+        repo_id=MODEL_REPO_ID,
+        token=HF_TOKEN
+    )
+
+    model1_path = os.path.join(
+        repo_dir,
+        "model1"
+    )
+
+    model2_path = os.path.join(
+        repo_dir,
+        "model2"
+    )
+
+    if not os.path.exists(model1_path):
+        raise FileNotFoundError(
+            "Không tìm thấy thư mục Model 1."
+        )
+
+    if not os.path.exists(model2_path):
+        raise FileNotFoundError(
+            "Không tìm thấy thư mục Model 2."
+        )
+
+    return model1_path, model2_path
+
 
 
 # ==========================================
@@ -62,9 +89,15 @@ def load_one_model(model_path):
 
 def load_models():
 
-    tokenizer1, model1 = load_one_model(MODEL1_PATH)
+    model1_path, model2_path = get_model_paths()
 
-    tokenizer2, model2 = load_one_model(MODEL2_PATH)
+    tokenizer1, model1 = load_one_model(
+        model1_path
+    )
+
+    tokenizer2, model2 = load_one_model(
+        model2_path
+    )
 
     if model1.config.num_labels != 4:
         raise ValueError(
