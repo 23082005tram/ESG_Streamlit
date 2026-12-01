@@ -1,6 +1,4 @@
 
-%%writefile /content/drive/MyDrive/ESG_Streamlit/processing.py
-
 import re
 import unicodedata
 
