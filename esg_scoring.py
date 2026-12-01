@@ -1,5 +1,4 @@
 
-%%writefile /content/drive/MyDrive/ESG_Streamlit/esg_scoring.py
 
 import re
 import numpy as np
