@@ -1,4 +1,3 @@
-%%writefile /content/drive/MyDrive/ESG_Streamlit/model_inference.py
 
 import torch
 import pandas as pd
