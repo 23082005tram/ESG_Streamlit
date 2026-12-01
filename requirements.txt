@@ -1,0 +1,16 @@
+
+streamlit
+pandas
+numpy
+plotly
+openpyxl
+PyMuPDF
+pytesseract
+Pillow
+torch
+transformers
+sentencepiece
+tokenizers
+shap
+underthesea
+huggingface_hub
