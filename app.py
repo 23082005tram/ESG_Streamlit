@@ -1,4 +1,3 @@
-%%writefile /content/drive/MyDrive/ESG_Streamlit/app.py
 
 import os
 import re
@@ -28,16 +27,59 @@ PILLAR_NAMES = {
 # 1. CONFIGURATION
 # ==========================================
 
-APP_DIR = "/content/drive/MyDrive/ESG_Streamlit"
+# Thư mục chứa app.py.
+# Khi chạy trên Colab: thường là /content/drive/MyDrive/ESG_Streamlit
+# Khi deploy Streamlit Community Cloud: là thư mục gốc của repository.
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
 
 if APP_DIR not in sys.path:
     sys.path.insert(0, APP_DIR)
 
-SUMMARY_PATH = "/content/drive/MyDrive/ESG_summary_score.xlsx"
-DETAIL_PATH = "/content/drive/MyDrive/ESG_topic_score_detail.xlsx"
+# Ưu tiên dữ liệu trong thư mục data/ của repository.
+# Giữ đường dẫn Google Drive làm phương án dự phòng để app vẫn chạy trên Colab.
+SUMMARY_CANDIDATES = [
+    os.path.join(APP_DIR, "data", "ESG_summary_score.xlsx"),
+    os.path.join(APP_DIR, "ESG_summary_score.xlsx"),
+    "/content/drive/MyDrive/ESG_summary_score.xlsx"
+]
+
+DETAIL_CANDIDATES = [
+    os.path.join(APP_DIR, "data", "ESG_topic_score_detail.xlsx"),
+    os.path.join(APP_DIR, "ESG_topic_score_detail.xlsx"),
+    "/content/drive/MyDrive/ESG_topic_score_detail.xlsx"
+]
+
+SUMMARY_PATH = next(
+    (path for path in SUMMARY_CANDIDATES if os.path.exists(path)),
+    SUMMARY_CANDIDATES[0]
+)
+
+DETAIL_PATH = next(
+    (path for path in DETAIL_CANDIDATES if os.path.exists(path)),
+    DETAIL_CANDIDATES[0]
+)
 
 UPLOAD_DIR = os.path.join(APP_DIR, "uploads")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# Streamlit Community Cloud lưu Secrets trong st.secrets,
+# trong khi model_inference.py đang đọc HF_TOKEN bằng os.getenv().
+# Đưa Secrets vào environment trước khi import model_inference.
+try:
+    if not os.getenv("HF_TOKEN") and "HF_TOKEN" in st.secrets:
+        os.environ["HF_TOKEN"] = str(st.secrets["HF_TOKEN"])
+
+    if (
+        not os.getenv("HF_MODEL_REPO_ID")
+        and "HF_MODEL_REPO_ID" in st.secrets
+    ):
+        os.environ["HF_MODEL_REPO_ID"] = str(
+            st.secrets["HF_MODEL_REPO_ID"]
+        )
+except Exception:
+    # Khi chạy local/Colab không cấu hình Streamlit Secrets,
+    # app vẫn tiếp tục dùng biến môi trường hoặc giá trị mặc định.
+    pass
 
 # ==========================================
 # 2. IMPORT MODULES
