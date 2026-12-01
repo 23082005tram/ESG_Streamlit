@@ -1,6 +1,4 @@
 
-%%writefile /content/drive/MyDrive/ESG_Streamlit/xai_explainer.py
-
 import re
 import numpy as np
 import pandas as pd
