@@ -9,6 +9,11 @@ import shap
 from html import escape
 from underthesea import word_tokenize
 
+
+# ============================================================
+# 1. TÁCH TỪ TRONG CÂU
+# ============================================================
+
 def split_sentence_words(text):
 
     if not isinstance(text, str) or not text.strip():
@@ -21,6 +26,10 @@ def split_sentence_words(text):
 
     return segmented_text.split()
 
+
+# ============================================================
+# 2. DỰ ĐOÁN XÁC SUẤT KHI ẨN TỪ
+# ============================================================
 
 def predict_masked_texts(
     masks,
@@ -57,7 +66,11 @@ def predict_masked_texts(
 
     model.eval()
 
-    for start in range(0, len(reconstructed_texts), batch_size):
+    for start in range(
+        0,
+        len(reconstructed_texts),
+        batch_size
+    ):
 
         batch_texts = reconstructed_texts[
             start:start + batch_size
@@ -93,6 +106,10 @@ def predict_masked_texts(
 
     return np.asarray(probabilities)
 
+
+# ============================================================
+# 3. GIẢI THÍCH CÂU BẰNG KERNEL SHAP
+# ============================================================
 
 def explain_shap_for_text(
     text,
@@ -170,7 +187,7 @@ def explain_shap_for_text(
             "Số SHAP value không khớp số từ trong câu."
         )
 
-        # Lưu SHAP theo đúng vị trí từ trong câu gốc
+    # Lưu SHAP theo đúng vị trí từ trong câu gốc.
     result_df = pd.DataFrame({
         "token_index": range(len(words)),
         "word": words,
@@ -192,6 +209,11 @@ def explain_shap_for_text(
         ascending=False
     ).reset_index(drop=True)
 
+
+# ============================================================
+# 4. TẠO HTML TÔ MÀU TỪ THEO SHAP VALUE
+# ============================================================
+
 def build_shap_highlight_html(text, shap_df):
     """
     Tô màu các từ trong câu theo SHAP value.
@@ -205,7 +227,7 @@ def build_shap_highlight_html(text, shap_df):
 
     words = split_sentence_words(text)
 
-    # Ánh xạ SHAP theo vị trí từ, không theo tên từ
+    # Ánh xạ SHAP theo vị trí từ, không theo tên từ.
     shap_mapping = {
         int(row["token_index"]): float(row["shap_value"])
         for _, row in shap_df.iterrows()
@@ -223,7 +245,10 @@ def build_shap_highlight_html(text, shap_df):
 
         if value > 0:
 
-            intensity = min(abs(value) / max_shap, 1)
+            intensity = min(
+                abs(value) / max_shap,
+                1
+            )
 
             background = (
                 f"rgba(249, 115, 22, "
@@ -232,7 +257,10 @@ def build_shap_highlight_html(text, shap_df):
 
         elif value < 0:
 
-            intensity = min(abs(value) / max_shap, 1)
+            intensity = min(
+                abs(value) / max_shap,
+                1
+            )
 
             background = (
                 f"rgba(56, 163, 165, "
